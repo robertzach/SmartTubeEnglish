@@ -168,7 +168,7 @@ public class PlayerUIController extends BasePlayerController {
         FormatItem matchedFormat = null;
 
         for (FormatItem item : getPlayerData().getLastSubtitleFormats()) {
-            if (getPlayer().getSubtitleFormats().contains(item)) {
+            if (getPlayer().getSubtitleFormats().contains(item) && com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(item.getLanguage())) {
                 matchedFormat = item;
                 break;
             }
@@ -202,7 +202,7 @@ public class PlayerUIController extends BasePlayerController {
         settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesOrigCategoryTitle, optionItem -> {
             List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
             List<FormatItem> subtitleOrigFormats = Helpers.filter(subtitleFormats,
-                    value -> value.isDefault() || !SubtitleTrack.isAuto(value.getLanguage()));
+                    value -> value.isDefault() || (com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(value.getLanguage()) && !SubtitleTrack.isAuto(value.getLanguage())));
             reorderSubtitles(subtitleOrigFormats);
             settingsPresenter.appendRadioCategory(subtitlesOrigCategoryTitle,
                     UiOptionItem.from(subtitleOrigFormats,
@@ -219,7 +219,7 @@ public class PlayerUIController extends BasePlayerController {
         settingsPresenter.appendSingleButton(UiOptionItem.from(subtitlesAutoCategoryTitle, optionItem -> {
             List<FormatItem> subtitleFormats = getPlayer().getSubtitleFormats();
             List<FormatItem> subtitleAutoFormats = Helpers.filter(subtitleFormats,
-                    value -> value.isDefault() || SubtitleTrack.isAuto(value.getLanguage()));
+                    value -> value.isDefault() || (com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(value.getLanguage()) && SubtitleTrack.isAuto(value.getLanguage())));
             reorderSubtitles(subtitleAutoFormats);
             settingsPresenter.appendRadioCategory(subtitlesAutoCategoryTitle,
                     UiOptionItem.from(subtitleAutoFormats,
