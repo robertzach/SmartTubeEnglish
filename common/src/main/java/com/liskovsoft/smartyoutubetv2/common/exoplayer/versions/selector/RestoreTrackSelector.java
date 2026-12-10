@@ -208,7 +208,35 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
             boolean restrictAudio = type == com.google.android.exoplayer2.C.TRACK_TYPE_AUDIO
                     && !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isUnlocked();
             boolean restrictText = type == com.google.android.exoplayer2.C.TRACK_TYPE_TEXT;
-            if ((!restrictAudio && !restrictText) || definitions[i] == null) continue;
+            if (restrictAudio) {
+                // Pick a supported English track from the actual current groups, even if
+                // the saved selection was disabled or belonged to the previous video.
+                Definition selected = definitions[i];
+                boolean english = selected != null;
+                if (selected != null) {
+                    for (int track : selected.tracks) {
+                        english &= com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(
+                                selected.group.getFormat(track).language);
+                    }
+                }
+                if (!english) {
+                    definitions[i] = null;
+                    TrackGroupArray groups = info.getTrackGroups(i);
+                    outer:
+                    for (int g = 0; g < groups.length; g++) {
+                        for (int t = 0; t < groups.get(g).length; t++) {
+                            if (info.getTrackSupport(i, g, t) == RendererCapabilities.FORMAT_HANDLED
+                                    && com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(
+                                    groups.get(g).getFormat(t).language)) {
+                                definitions[i] = new Definition(groups.get(g), t);
+                                break outer;
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+            if (!restrictText || definitions[i] == null) continue;
             Definition definition = definitions[i];
             for (int track : definition.tracks) {
                 if (!com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(
