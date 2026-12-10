@@ -364,8 +364,7 @@ public class AppDialogUtil {
 
             options.add(UiOptionItem.from(locale.getDisplayLanguage(),
                     optionItem -> {
-                        playerData.setAudioLanguage(languageCode);
-                        onSetCallback.run();
+                        setProtectedAudioLanguage(context, languageCode, onSetCallback);
                     },
                     languageCode.equals(playerData.getAudioLanguage())));
             addedCodes.add(languageCode);
@@ -386,20 +385,30 @@ public class AppDialogUtil {
 
             options.add(idx++, UiOptionItem.from(locale.getDisplayLanguage(),
                     optionItem -> {
-                        playerData.setAudioLanguage(languageCode);
-                        onSetCallback.run();
+                        setProtectedAudioLanguage(context, languageCode, onSetCallback);
                     },
                     languageCode.equals(playerData.getAudioLanguage())));
         }
 
         options.add(0, UiOptionItem.from(context.getString(R.string.original_lang),
                 optionItem -> {
-                    playerData.setAudioLanguage("");
-                    onSetCallback.run();
+                    setProtectedAudioLanguage(context, "", onSetCallback);
                 },
                 "".equals(playerData.getAudioLanguage())));
 
         return OptionCategory.from(AUDIO_LANGUAGE_ID, OptionCategory.TYPE_RADIO_LIST, title, options);
+    }
+
+    private static void setProtectedAudioLanguage(Context context, String language, Runnable callback) {
+        Runnable apply = () -> {
+            PlayerData.instance(context).setAudioLanguage(language);
+            callback.run();
+        };
+        if (EnglishLanguageLock.isEnglish(language)) {
+            apply.run();
+        } else {
+            EnglishLanguageLock.authorize(context, apply);
+        }
     }
 
     public static OptionCategory createAudioDelayCategory(Context context) {
