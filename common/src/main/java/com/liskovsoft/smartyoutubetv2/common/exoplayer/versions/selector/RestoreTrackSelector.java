@@ -215,7 +215,7 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
                 boolean english = selected != null;
                 if (selected != null) {
                     for (int track : selected.tracks) {
-                        english &= com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(
+                        english &= com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.acceptsAudio(
                                 selected.group.getFormat(track).language);
                     }
                 }
@@ -226,7 +226,7 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
                     for (int g = 0; g < groups.length; g++) {
                         for (int t = 0; t < groups.get(g).length; t++) {
                             if (info.getTrackSupport(i, g, t) == RendererCapabilities.FORMAT_HANDLED
-                                    && com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(
+                                    && com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.acceptsAudio(
                                     groups.get(g).getFormat(t).language)) {
                                 definitions[i] = new Definition(groups.get(g), t);
                                 break outer;
