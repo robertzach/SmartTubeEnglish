@@ -1543,6 +1543,8 @@ public class DefaultTrackSelector extends MappingTrackSelector {
       }
     }
 
+    filterFinalTrackDefinitions(mappedTrackInfo, definitions);
+
     @NullableType
     TrackSelection[] rendererTrackSelections =
         trackSelectionFactory.createTrackSelections(definitions, getBandwidthMeter());
@@ -1570,6 +1572,9 @@ public class DefaultTrackSelector extends MappingTrackSelector {
 
     return Pair.create(rendererConfigurations, rendererTrackSelections);
   }
+
+  /** Allows subclasses to enforce constraints after manual overrides. */
+  protected void filterFinalTrackDefinitions(MappedTrackInfo info, TrackSelection.Definition[] definitions) {}
 
   // Track selection prior to overrides and disabled flags being applied.
 
