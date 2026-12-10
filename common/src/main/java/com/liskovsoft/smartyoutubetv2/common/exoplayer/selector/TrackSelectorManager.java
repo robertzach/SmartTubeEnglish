@@ -319,6 +319,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
         MediaTrack matchedTrack = findBestMatch(selectedTrack);
 
         if (matchedTrack.groupIndex != -1) {
+            mRenderers[matchedTrack.rendererIndex].isDisabled = false;
             Definition definition = new Definition(groups.get(matchedTrack.groupIndex), matchedTrack.trackIndex);
             definitionPair = new Pair<>(definition, matchedTrack);
             setSelection(matchedTrack.rendererIndex, matchedTrack.groupIndex, matchedTrack.trackIndex);
@@ -486,7 +487,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                 if (group == null) continue;
                 for (MediaTrack candidate : group) {
                     if (candidate == null || candidate.format == null || hasPlaybackGlitch(candidate)
-                            || !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(candidate.format.language)) continue;
+                            || !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.acceptsAudio(candidate.format.language)) continue;
                     if (result.isEmpty() || (originTrack.format != null && MediaTrack.codecEquals(candidate, originTrack)
                             && !MediaTrack.codecEquals(result, originTrack))) result = candidate;
                 }
