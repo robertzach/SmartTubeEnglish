@@ -201,6 +201,25 @@ public class RestoreTrackSelector extends DefaultTrackSelector {
         return definitionPair;
     }
 
+    @Override
+    protected void filterFinalTrackDefinitions(MappedTrackInfo info, Definition[] definitions) {
+        for (int i = 0; i < definitions.length; i++) {
+            int type = info.getRendererType(i);
+            boolean restrictAudio = type == com.google.android.exoplayer2.C.TRACK_TYPE_AUDIO
+                    && !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isUnlocked();
+            boolean restrictText = type == com.google.android.exoplayer2.C.TRACK_TYPE_TEXT;
+            if ((!restrictAudio && !restrictText) || definitions[i] == null) continue;
+            Definition definition = definitions[i];
+            for (int track : definition.tracks) {
+                if (!com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(
+                        definition.group.getFormat(track).language)) {
+                    definitions[i] = null;
+                    break;
+                }
+            }
+        }
+    }
+
     private void unlockAllVideoFormats(int[][] formatSupports) {
         final int videoTrackIndex = 0;
 
