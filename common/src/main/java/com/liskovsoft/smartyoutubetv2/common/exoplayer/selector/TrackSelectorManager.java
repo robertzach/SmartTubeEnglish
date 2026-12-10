@@ -330,6 +330,15 @@ public class TrackSelectorManager implements TrackSelectorCallback {
     }
 
     private Pair<Definition, MediaTrack> createRendererSelection(int rendererIndex, TrackGroupArray groups, Parameters params) {
+        if (rendererIndex == RENDERER_INDEX_AUDIO
+                && !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isUnlocked()) {
+            // The previous video may have disabled audio or stored a stale override.
+            mRenderers[rendererIndex] = null;
+            initRenderer(rendererIndex, groups, params);
+            mRenderers[rendererIndex].isDisabled = false;
+            MediaTrack desired = mSelectedTracks[rendererIndex];
+            return createSelection(groups, desired != null ? desired : createAutoSelection(rendererIndex));
+        }
         if (mSelectedTracks[rendererIndex] == null || params.hasSelectionOverride(rendererIndex, groups)) {
             return null;
         }
@@ -470,7 +479,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         MediaTrack result = createAutoSelection(originTrack.rendererIndex);
 
-        if (originTrack instanceof AudioTrack && originTrack.format != null
+        if (originTrack instanceof AudioTrack
                 && !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isUnlocked()) {
             // No fallback to a foreign or unlabelled track, even for single-language videos.
             for (MediaTrack[] group : renderer.mediaTracks) {
@@ -478,7 +487,7 @@ public class TrackSelectorManager implements TrackSelectorCallback {
                 for (MediaTrack candidate : group) {
                     if (candidate == null || candidate.format == null || hasPlaybackGlitch(candidate)
                             || !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(candidate.format.language)) continue;
-                    if (result.isEmpty() || (MediaTrack.codecEquals(candidate, originTrack)
+                    if (result.isEmpty() || (originTrack.format != null && MediaTrack.codecEquals(candidate, originTrack)
                             && !MediaTrack.codecEquals(result, originTrack))) result = candidate;
                 }
             }
@@ -582,7 +591,10 @@ public class TrackSelectorManager implements TrackSelectorCallback {
             return;
         }
 
-        mTrackSelector.setParameters(mTrackSelector.buildUponParameters().setRendererDisabled(rendererIndex, renderer.isDisabled));
+        boolean lockedAudio = rendererIndex == RENDERER_INDEX_AUDIO
+                && !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isUnlocked();
+        mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
+                .setRendererDisabled(rendererIndex, !lockedAudio && renderer.isDisabled));
 
         MediaTrack selectedTrack = renderer.selectedTrack;
 
