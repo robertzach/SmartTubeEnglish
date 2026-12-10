@@ -596,6 +596,8 @@ public class VideoStateController extends BasePlayerController {
             return;
         }
 
+        if (com.liskovsoft.smartyoutubetv2.common.utils.EnglishContentFilter.mode() != 0
+                && com.liskovsoft.smartyoutubetv2.common.utils.EnglishContentFilter.evidence(video.videoId) != 1) return;
         MediaServiceManager.instance().updateHistory(video, Math.max(getPlayer().getPositionMs(), 3_000)); // 0 == fully watched
     }
 
