@@ -79,6 +79,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         appendEnabledSections(settingsPresenter);
         appendContextMenuItemsCategory(settingsPresenter);
         appendHideContent(settingsPresenter);
+        appendEnglishContentFilter(settingsPresenter);
         appendAppExitCategory(settingsPresenter);
         appendBackgroundPlaybackCategory(settingsPresenter);
         appendScreenDimmingCategory(settingsPresenter);
@@ -88,6 +89,32 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         appendMiscCategory(settingsPresenter);
 
         settingsPresenter.showDialog(getContext().getString(R.string.settings_general), mOnFinish);
+    }
+
+    private void appendEnglishContentFilter(AppDialogPresenter presenter) {
+        final int current = com.liskovsoft.smartyoutubetv2.common.utils.EnglishContentFilter.mode();
+        String[] names = {"Off", "Prefer English", "Strict English"};
+        List<OptionItem> options = new ArrayList<>();
+        for (int i = 0; i < names.length; i++) {
+            final int mode = i;
+            options.add(UiOptionItem.from(names[i], option -> {
+                String password = mGeneralData.getMasterPassword();
+                if (password == null || password.isEmpty()) {
+                    MessageHelpers.showMessage(getContext(), "Set a parent language password first");
+                    return;
+                }
+                SimpleEditDialog.showPassword(getContext(), "Parent password", null, value -> {
+                    if (!value.equals(mGeneralData.getMasterPassword())) {
+                        MessageHelpers.showMessage(getContext(), "Incorrect password");
+                        return false;
+                    }
+                    com.liskovsoft.smartyoutubetv2.common.utils.EnglishContentFilter.setMode(mode);
+                    MessageHelpers.showMessage(getContext(), "Filter saved. Restart the app to refresh recommendations.");
+                    return true;
+                });
+            }, current == mode));
+        }
+        presenter.appendRadioCategory("English Content Filter", options);
     }
 
     private void appendEnabledSections(AppDialogPresenter settingsPresenter) {
