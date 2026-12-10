@@ -305,7 +305,7 @@ public class SuggestionsController extends BasePlayerController {
             result = Video.from(getVideo().nextMediaItem);
         }
 
-        return result;
+        return com.liskovsoft.smartyoutubetv2.common.utils.EnglishContentFilter.allows(result) ? result : null;
     }
 
     public Video getPrevious() {
