@@ -583,7 +583,7 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 },
                 mGeneralData.getSettingsPassword() != null));
 
-        options.add(UiOptionItem.from(getContext().getString(R.string.enable_master_password),
+        options.add(UiOptionItem.from("Parent language password (not required at startup)",
                 option -> {
                     if (option.isSelected()) {
                         showMasterPasswordDialog(settingsPresenter, null);
@@ -813,10 +813,13 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
         settingsPresenter.closeDialog();
         SimpleEditDialog.showPassword(
                 getContext(),
-                getContext().getString(R.string.enable_master_password),
+                "Parent language password",
                 null,
                 newValue -> {
                     mGeneralData.setMasterPassword(newValue);
+                    if (mGeneralData.getSettingsPassword() == null) {
+                        mGeneralData.setSettingsPassword(newValue);
+                    }
                     if (onSuccess != null) {
                         onSuccess.run();
                     }
