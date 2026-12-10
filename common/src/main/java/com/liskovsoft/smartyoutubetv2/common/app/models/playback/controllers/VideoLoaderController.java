@@ -276,6 +276,13 @@ public class VideoLoaderController extends BasePlayerController {
         String bgImageUrl = null;
 
         getVideo().sync(formatInfo);
+        if (!java.util.Objects.equals(getVideo().videoId, formatInfo.getVideoId())) return;
+        com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageDetector.inspect(getContext(), formatInfo, () -> {
+            if (getPlayer() != null && getVideo() != null
+                    && java.util.Objects.equals(getVideo().videoId, formatInfo.getVideoId())) {
+                getPlayer().setFormat(getPlayerData().getDefaultAudioFormat());
+            }
+        });
 
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         applyAspectRatio(formatInfo);
