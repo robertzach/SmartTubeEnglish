@@ -93,7 +93,7 @@ public class HQDialogController extends BasePlayerController {
 
         FormatItem formatItem = UiOptionItem.toFormat(option);
         if (formatItem.getType() == FormatItem.TYPE_AUDIO && !formatItem.isDefault()
-                && !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(formatItem.getLanguage())) {
+                && !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.acceptsAudio(formatItem.getLanguage())) {
             com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.authorize(getContext(), () -> applyFormat(formatItem));
             return;
         }
