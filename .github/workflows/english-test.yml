@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: english-apk-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,8 +19,24 @@ jobs:
         with:
           java-version: '17'
           distribution: temurin
+      - name: Configure persistent private signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ENGLISH_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ENGLISH_KEYSTORE_PASSWORD }}
+        run: |
+          set -eu
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Set ENGLISH_KEYSTORE_B64 and ENGLISH_KEYSTORE_PASSWORD repository secrets before building."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/english-signing.p12"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=smarttubeenglish\nkeyPassword=%s\n' "$RUNNER_TEMP/english-signing.p12" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > keystore.properties
       - run: chmod +x gradlew
       - run: ./gradlew assembleStbetaDebug
+      - name: Remove signing material
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/english-signing.p12"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: SmartTubeEnglish-test
