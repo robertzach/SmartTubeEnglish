@@ -13,8 +13,12 @@ public final class EnglishLanguageLock {
     public static boolean isUnknown(String language) {
         return language == null || language.trim().isEmpty() || language.equalsIgnoreCase("und") || language.equalsIgnoreCase("unknown") || language.equalsIgnoreCase("original");
     }
+    // Parent requested a literal case-insensitive substring match for audio only.
+    public static boolean containsEnglishAudioMarker(String text) {
+        return text != null && text.toLowerCase(Locale.ROOT).contains("en");
+    }
     public static boolean acceptsAudio(String language) {
-        return isEnglish(language) || (inferredEnglish && isUnknown(language));
+        return containsEnglishAudioMarker(language) || (inferredEnglish && isUnknown(language));
     }
     public static synchronized long begin(String id) { videoId = id; inferredEnglish = false; return ++generation; }
     public static synchronized boolean confirm(long ticket, String id) {
