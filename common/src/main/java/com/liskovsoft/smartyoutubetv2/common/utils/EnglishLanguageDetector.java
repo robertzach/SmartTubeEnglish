@@ -27,7 +27,7 @@ public final class EnglishLanguageDetector {
         for (MediaFormat f : formats) {
             if (f == null || f.getMimeType() == null || !f.getMimeType().startsWith("audio/")) continue;
             android.util.Log.i("EnglishWhisper", "Audio metadata: language=" + f.getLanguage() + ", mime=" + f.getMimeType());
-            if (EnglishLanguageLock.isEnglish(f.getLanguage())) { android.util.Log.i("EnglishWhisper", "English metadata detected"); return; }
+            if (EnglishLanguageLock.containsEnglishAudioMarker(f.getLanguage())) { android.util.Log.i("EnglishWhisper", "English metadata detected"); return; }
             if (!EnglishLanguageLock.isUnknown(f.getLanguage())) { android.util.Log.i("EnglishWhisper", "Skipped: labelled non-English audio"); return; }
             String track = f.getAudioTrackId();
             if (seen && !java.util.Objects.equals(identity, track)) { android.util.Log.i("EnglishWhisper", "Skipped: ambiguous audio identities"); return; }
