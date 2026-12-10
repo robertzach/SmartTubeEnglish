@@ -20,20 +20,21 @@ public final class EnglishLanguageDetector {
         final String id = info.getVideoId();
         final long ticket = EnglishLanguageLock.begin(id);
         List<MediaFormat> formats = info.getAdaptiveFormats();
-        if (formats == null || info.isLive() || info.isLiveContent()) return;
+        if (formats == null || info.isLive() || info.isLiveContent()) { android.util.Log.i("EnglishWhisper", "Skipped: no adaptive formats or live stream"); return; }
         MediaFormat sample = null;
         String identity = null;
         boolean seen = false;
         for (MediaFormat f : formats) {
             if (f == null || f.getMimeType() == null || !f.getMimeType().startsWith("audio/")) continue;
-            if (EnglishLanguageLock.isEnglish(f.getLanguage())) return;
-            if (!EnglishLanguageLock.isUnknown(f.getLanguage())) return;
+            android.util.Log.i("EnglishWhisper", "Audio metadata: language=" + f.getLanguage() + ", mime=" + f.getMimeType());
+            if (EnglishLanguageLock.isEnglish(f.getLanguage())) { android.util.Log.i("EnglishWhisper", "English metadata detected"); return; }
+            if (!EnglishLanguageLock.isUnknown(f.getLanguage())) { android.util.Log.i("EnglishWhisper", "Skipped: labelled non-English audio"); return; }
             String track = f.getAudioTrackId();
-            if (seen && !java.util.Objects.equals(identity, track)) return;
+            if (seen && !java.util.Objects.equals(identity, track)) { android.util.Log.i("EnglishWhisper", "Skipped: ambiguous audio identities"); return; }
             seen = true;
             identity = track;
             if (f.getUrl() != null && f.getUrl().startsWith("https://")
-                    && f.getMimeType().contains("mp4")) sample = f;
+                    && (f.getMimeType().contains("mp4") || (sample == null && f.getMimeType().contains("webm")))) sample = f;
         }
         if (!seen) return;
         boolean englishAsr = false, foreignAsr = false;
@@ -50,6 +51,7 @@ public final class EnglishLanguageDetector {
             return;
         }
         if (foreignAsr || sample == null) {
+            android.util.Log.i("EnglishWhisper", "Skipped: foreign captions=" + foreignAsr + ", direct audio available=" + (sample != null));
             MessageHelpers.showMessage(c, "Language unknown or non-English - parent password required");
             return;
         }
