@@ -231,7 +231,12 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         if (current.nextMediaItem != null) {
-            openVideoInt(Video.from(current.nextMediaItem));
+            Video next = Video.from(current.nextMediaItem);
+            if (com.liskovsoft.smartyoutubetv2.common.utils.EnglishContentFilter.allows(next)) {
+                openVideoInt(next);
+            } else {
+                MessageHelpers.showMessage(getContext(), "Next video blocked by English content filter");
+            }
         } else if (!current.isSynced) { // Maybe there's nothing left. E.g. when casting from phone
             // Wait in a loop while suggestions have been loaded...
             if (showLoadingMsg) {
