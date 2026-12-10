@@ -8,19 +8,35 @@ import java.util.Locale;
 public final class EnglishLanguageLock {
     private static volatile boolean unlocked;
     private static long generation;
+    private static volatile boolean inferredEnglish;
+    private static volatile String videoId;
+    public static boolean isUnknown(String language) {
+        return language == null || language.trim().isEmpty() || language.equalsIgnoreCase("und") || language.equalsIgnoreCase("unknown") || language.equalsIgnoreCase("original");
+    }
+    public static boolean acceptsAudio(String language) {
+        return isEnglish(language) || (inferredEnglish && isUnknown(language));
+    }
+    public static synchronized long begin(String id) { videoId = id; inferredEnglish = false; return ++generation; }
+    public static synchronized boolean confirm(long ticket, String id) {
+        if (ticket != generation || !java.util.Objects.equals(videoId, id)) return false;
+        inferredEnglish = true; return true;
+    }
+    public static synchronized boolean current(long ticket) { return ticket == generation; }
 
     private EnglishLanguageLock() {}
 
     public static boolean isEnglish(String language) {
         if (language == null) return false;
         String code = language.trim().toLowerCase(Locale.ROOT);
-        return code.matches("en($|[-_ ].*)") || code.matches("english($|[ (\\-].*)");
+        return code.matches("en(g)?($|[-_ .].*)") || code.matches("english($|[ (\\-].*)");
     }
 
     public static boolean isUnlocked() { return unlocked; }
 
     public static synchronized void reset() {
         unlocked = false;
+        inferredEnglish = false;
+        videoId = null;
         generation++;
     }
 
