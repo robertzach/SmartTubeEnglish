@@ -171,7 +171,11 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         if (getContext() != null) {
             // 1) Auth token storage init
             // 2) Media service language setup (I assume that context has proper language)
-            GlobalPreferences.instance(getContext());
+            GlobalPreferences prefs = GlobalPreferences.instance(getContext());
+            if (com.liskovsoft.smartyoutubetv2.common.utils.EnglishContentFilter.mode() != 0) {
+                if (!"en".equals(prefs.getPreferredLanguage())) prefs.setPreferredLanguage("en");
+                if (!"US".equals(prefs.getPreferredCountry())) prefs.setPreferredCountry("US");
+            }
         }
     }
 
