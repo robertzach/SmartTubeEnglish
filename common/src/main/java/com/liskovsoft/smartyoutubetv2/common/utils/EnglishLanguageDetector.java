@@ -24,19 +24,24 @@ public final class EnglishLanguageDetector {
         MediaFormat sample = null;
         String identity = null;
         boolean seen = false;
+        boolean explicitEnglish = false, explicitForeign = false, unknown = false, ambiguous = false;
         for (MediaFormat f : formats) {
             if (f == null || f.getMimeType() == null || !f.getMimeType().startsWith("audio/")) continue;
             android.util.Log.i("EnglishWhisper", "Audio metadata: language=" + f.getLanguage() + ", mime=" + f.getMimeType());
-            if (EnglishLanguageLock.containsEnglishAudioMarker(f.getLanguage())) { android.util.Log.i("EnglishWhisper", "English metadata detected"); return; }
-            if (!EnglishLanguageLock.isUnknown(f.getLanguage())) { android.util.Log.i("EnglishWhisper", "Skipped: labelled non-English audio"); return; }
+            if (EnglishLanguageLock.isEnglish(f.getLanguage())) explicitEnglish = true;
+            if (!EnglishLanguageLock.isUnknown(f.getLanguage()) && !EnglishLanguageLock.isEnglish(f.getLanguage())) explicitForeign = true;
+            if (EnglishLanguageLock.isUnknown(f.getLanguage())) unknown = true;
             String track = f.getAudioTrackId();
-            if (seen && !java.util.Objects.equals(identity, track)) { android.util.Log.i("EnglishWhisper", "Skipped: ambiguous audio identities"); return; }
+            if (seen && !java.util.Objects.equals(identity, track)) ambiguous = true;
             seen = true;
             identity = track;
             if (f.getUrl() != null && f.getUrl().startsWith("https://")
                     && (f.getMimeType().contains("mp4") || (sample == null && f.getMimeType().contains("webm")))) sample = f;
         }
         if (!seen) return;
+        if (explicitEnglish) { EnglishContentFilter.record(id, true); return; }
+        if (explicitForeign && !unknown) { EnglishContentFilter.record(id, false); return; }
+        if (explicitForeign || ambiguous) return;
         boolean englishAsr = false, foreignAsr = false;
         List<MediaSubtitle> captions = info.getSubtitles();
         if (captions != null) for (MediaSubtitle sub : captions) {
@@ -47,9 +52,10 @@ public final class EnglishLanguageDetector {
             else foreignAsr = true;
         }
         if (englishAsr && !foreignAsr) {
-            if (EnglishLanguageLock.confirm(ticket, id)) MessageHelpers.showMessage(c, "English detected from original captions");
+            if (EnglishLanguageLock.confirm(ticket, id)) { EnglishContentFilter.record(id, true); MessageHelpers.showMessage(c, "English detected from original captions"); }
             return;
         }
+        if (foreignAsr && !englishAsr) EnglishContentFilter.record(id, false);
         if (foreignAsr || sample == null) {
             android.util.Log.i("EnglishWhisper", "Skipped: foreign captions=" + foreignAsr + ", direct audio available=" + (sample != null));
             MessageHelpers.showMessage(c, "Language unknown or non-English - parent password required");
@@ -65,6 +71,7 @@ public final class EnglishLanguageDetector {
             new Handler(Looper.getMainLooper()).post(() -> {
                 if (!EnglishLanguageLock.current(ticket)) return;
                 if (english && EnglishLanguageLock.confirm(ticket, id)) {
+                    EnglishContentFilter.record(id, true);
                     MessageHelpers.showMessage(c, "English detected by local Whisper");
                     refresh.run();
                 } else {
