@@ -27,8 +27,8 @@ public final class EnglishLanguageLock {
 
     public static boolean isEnglish(String language) {
         if (language == null) return false;
-        String code = language.trim().toLowerCase(Locale.ROOT);
-        return code.matches("en(g)?($|[-_ .].*)") || code.matches("english($|[ (\\-].*)");
+        String code = language.trim().toLowerCase(Locale.ROOT).replaceAll("[*]+$", "").trim();
+        return code.matches("en(g)?($|[-_ .*(].*)") || code.matches("english($|[ (\\-].*)");
     }
 
     public static boolean isUnlocked() { return unlocked; }
