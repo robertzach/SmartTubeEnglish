@@ -109,7 +109,13 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         Utils.postDelayed(mCheckForUpdates, APP_INIT_DELAY_MS);
         Utils.updateRemoteControlService(getContext());
 
-        checkMasterPassword(() -> applyNewIntent(getView().getNewIntent()));
+        // In the English fork the existing master password is a parent-only
+        // language/settings password, not a launch gate.
+        GeneralData parentData = GeneralData.instance(getContext());
+        if (parentData.getMasterPassword() != null && parentData.getSettingsPassword() == null) {
+            parentData.setSettingsPassword(parentData.getMasterPassword());
+        }
+        applyNewIntent(getView().getNewIntent());
 
         showAccountSelectionIfNeeded(); // should be placed after Intent chain
         checkAccountPassword();
