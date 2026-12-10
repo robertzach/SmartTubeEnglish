@@ -72,6 +72,9 @@ public class VideoStateController extends BasePlayerController {
             mNewVideoTimeMs = System.currentTimeMillis();
         }
 
+        com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.reset();
+        getPlayerData().setAudioLanguage("en");
+        getPlayerData().setFormat(getPlayerData().getDefaultAudioFormat());
         setPlayEnabled(true); // video just added
 
         getPlayerData().setTempVideoFormat(null);
