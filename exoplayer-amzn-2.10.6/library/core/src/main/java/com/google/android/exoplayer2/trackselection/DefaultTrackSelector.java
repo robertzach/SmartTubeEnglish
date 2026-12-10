@@ -1554,7 +1554,7 @@ public class DefaultTrackSelector extends MappingTrackSelector {
     @NullableType RendererConfiguration[] rendererConfigurations =
         new RendererConfiguration[rendererCount];
     for (int i = 0; i < rendererCount; i++) {
-      boolean forceRendererDisabled = params.getRendererDisabled(i);
+      boolean forceRendererDisabled = params.getRendererDisabled(i) && definitions[i] == null;
       boolean rendererEnabled =
           !forceRendererDisabled
               && (mappedTrackInfo.getRendererType(i) == C.TRACK_TYPE_NONE
