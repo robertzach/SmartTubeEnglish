@@ -457,6 +457,13 @@ public class VideoGroup {
         if (video == null || video.isEmpty() || isChannelBlocked(video) || isWatchedSuggestion(video)) {
             return;
         }
+        int type = getType();
+        if ((type == MediaGroup.TYPE_HOME || type == MediaGroup.TYPE_SUGGESTIONS
+                || type == MediaGroup.TYPE_SEARCH || type == MediaGroup.TYPE_SHORTS
+                || type == MediaGroup.TYPE_TRENDING || type == MediaGroup.TYPE_KIDS_HOME)
+                && !com.liskovsoft.smartyoutubetv2.common.utils.EnglishContentFilter.allows(video)) {
+            return;
+        }
 
         if (mVideos == null) {
             mVideos = new ArrayList<>();
