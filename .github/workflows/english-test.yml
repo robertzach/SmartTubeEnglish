@@ -34,8 +34,23 @@ jobs:
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=smarttubeenglish\nkeyPassword=%s\n' "$RUNNER_TEMP/english-signing.p12" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > keystore.properties
       - name: Build local Whisper for Fire TV
         run: |
-          sdkmanager "ndk;27.2.12479018"
-          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" bash native-whisper/build.sh
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$SDK_ROOT"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit 2>/dev/null || true)"
+          fi
+          if [ ! -x "$SDKMANAGER" ]; then
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o "$RUNNER_TEMP/android-tools.zip"
+            unzip -q "$RUNNER_TEMP/android-tools.zip" -d "$RUNNER_TEMP/android-tools"
+            mv "$RUNNER_TEMP/android-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          (yes || true) | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "ndk;27.2.12479018"
+          ANDROID_NDK_HOME="$SDK_ROOT/ndk/27.2.12479018" bash native-whisper/build.sh
       - run: chmod +x gradlew
       - run: ./gradlew assembleStbetaDebug
       - name: Remove signing material
