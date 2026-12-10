@@ -16,13 +16,13 @@ public final class LocalWhisper {
     static {
         boolean loaded = false;
         try { System.loadLibrary("english_whisper"); loaded = true; }
-        catch (LinkageError ignored) {}
+        catch (LinkageError error) { android.util.Log.e("EnglishWhisper", "Native library unavailable", error); }
         AVAILABLE = loaded;
     }
     private static native float detectEnglish(String model, float[] pcm);
     private LocalWhisper() {}
     public static boolean isEnglish(Context c, String url, String key) {
-        if (!AVAILABLE || android.os.Build.VERSION.SDK_INT < 21) return false;
+        if (!AVAILABLE || android.os.Build.VERSION.SDK_INT < 21) { android.util.Log.w("EnglishWhisper", "Unsupported device or missing native library"); return false; }
         android.content.SharedPreferences cache = c.getSharedPreferences("english_whisper_v1", 0);
         if (cache.getBoolean(key, false)) return true;
         try {
@@ -36,10 +36,12 @@ public final class LocalWhisper {
                 if (!tmp.renameTo(model)) return false;
             }
             float[] pcm = decode(url);
-            if (pcm == null || pcm.length < 16000 * 8) return false;
+            if (pcm == null || pcm.length < 16000 * 8) { android.util.Log.w("EnglishWhisper", "Insufficient decoded audio: " + (pcm == null ? 0 : pcm.length)); return false; }
+            android.util.Log.i("EnglishWhisper", "Decoded seconds: " + pcm.length / 16000f);
             float score = detectEnglish(model.getAbsolutePath(), pcm);
+            android.util.Log.i("EnglishWhisper", "English confidence: " + score);
             if (score >= .90f) { cache.edit().putBoolean(key, true).apply(); return true; }
-        } catch (Exception | LinkageError ignored) {}
+        } catch (Exception | LinkageError error) { android.util.Log.w("EnglishWhisper", "Audio analysis failed: " + error.getClass().getSimpleName()); }
         return false;
     }
     private static float[] decode(String url) throws Exception {
