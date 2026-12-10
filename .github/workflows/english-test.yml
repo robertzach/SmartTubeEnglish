@@ -32,6 +32,10 @@ jobs:
           umask 077
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/english-signing.p12"
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=smarttubeenglish\nkeyPassword=%s\n' "$RUNNER_TEMP/english-signing.p12" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > keystore.properties
+      - name: Build local Whisper for Fire TV
+        run: |
+          sdkmanager "ndk;27.2.12479018"
+          ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" bash native-whisper/build.sh
       - run: chmod +x gradlew
       - run: ./gradlew assembleStbetaDebug
       - name: Remove signing material
