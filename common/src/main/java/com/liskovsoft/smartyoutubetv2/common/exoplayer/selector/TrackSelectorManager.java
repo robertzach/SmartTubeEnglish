@@ -470,6 +470,21 @@ public class TrackSelectorManager implements TrackSelectorCallback {
 
         MediaTrack result = createAutoSelection(originTrack.rendererIndex);
 
+        if (originTrack instanceof AudioTrack && originTrack.format != null
+                && !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isUnlocked()) {
+            // No fallback to a foreign or unlabelled track, even for single-language videos.
+            for (MediaTrack[] group : renderer.mediaTracks) {
+                if (group == null) continue;
+                for (MediaTrack candidate : group) {
+                    if (candidate == null || candidate.format == null || hasPlaybackGlitch(candidate)
+                            || !com.liskovsoft.smartyoutubetv2.common.utils.EnglishLanguageLock.isEnglish(candidate.format.language)) continue;
+                    if (result.isEmpty() || (MediaTrack.codecEquals(candidate, originTrack)
+                            && !MediaTrack.codecEquals(result, originTrack))) result = candidate;
+                }
+            }
+            return result;
+        }
+
         if (originTrack.format != null) { // not auto selection
             MediaTrack prevResult;
             MediaTrack tmpResult = null;
