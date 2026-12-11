@@ -174,7 +174,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             GlobalPreferences prefs = GlobalPreferences.instance(getContext());
             if (com.liskovsoft.smartyoutubetv2.common.utils.EnglishContentFilter.mode() != 0) {
                 if (!"en".equals(prefs.getPreferredLanguage())) prefs.setPreferredLanguage("en");
-                if (!"US".equals(prefs.getPreferredCountry())) prefs.setPreferredCountry("US");
+                if (!"GB".equals(prefs.getPreferredCountry())) prefs.setPreferredCountry("GB");
             }
         }
     }
